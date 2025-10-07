@@ -1,0 +1,110 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Add New Amenity{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-2xl mx-auto">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-bold text-gray-900">Add New Amenity</h1>
+            <a href="{{ url_for('admin.amenities') }}" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition duration-200">
+                <i class="fas fa-arrow-left mr-2"></i>Back to Amenities
+            </a>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-md p-8">
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                
+                <div class="space-y-6">
+                    <!-- Amenity Name -->
+                    <div>
+                        <label for="{{ form.name.id }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.name.label.text }} <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.name() }}
+                        {% if form.name.errors %}
+                            <div class="mt-1 text-sm text-red-600">
+                                {% for error in form.name.errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Category -->
+                    <div>
+                        <label for="{{ form.category.id }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.category.label.text }}
+                        </label>
+                        {{ form.category() }}
+                        {% if form.category.errors %}
+                            <div class="mt-1 text-sm text-red-600">
+                                {% for error in form.category.errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Icon -->
+                    <div>
+                        <label for="{{ form.icon.id }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.icon.label.text }}
+                        </label>
+                        {{ form.icon() }}
+                        {% if form.icon.errors %}
+                            <div class="mt-1 text-sm text-red-600">
+                                {% for error in form.icon.errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                        <p class="mt-1 text-xs text-gray-500">Enter FontAwesome icon class (e.g., fas fa-swimming-pool)</p>
+                    </div>
+
+                    <!-- Description -->
+                    <div>
+                        <label for="{{ form.description.id }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.description.label.text }}
+                        </label>
+                        {{ form.description() }}
+                        {% if form.description.errors %}
+                            <div class="mt-1 text-sm text-red-600">
+                                {% for error in form.description.errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="mt-8 flex justify-end">
+                    {{ form.submit() }}
+                </div>
+            </form>
+        </div>
+
+        <!-- Help Text -->
+        <div class="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-info-circle text-blue-400"></i>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-blue-800">Amenity Guidelines</h3>
+                    <div class="mt-2 text-sm text-blue-700">
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>Use clear, descriptive names that agents will understand</li>
+                            <li>Choose appropriate categories to help organize amenities</li>
+                            <li>Icons help make amenities more visually appealing</li>
+                            <li>Descriptions provide additional context for agents</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

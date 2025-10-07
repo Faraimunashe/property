@@ -1,0 +1,237 @@
+{% extends "customer/layout.html" %}
+
+{% block title %}Customer Dashboard{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Welcome back, {{ current_user.name if current_user else 'Customer' }}!</h1>
+            <p class="mt-2 text-gray-600">Manage your property search and mortgage applications</p>
+        </div>
+        <div class="text-sm text-gray-500">
+            <i class="fas fa-calendar mr-1"></i>
+            Today
+        </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Total Applications -->
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-file-contract text-2xl text-customer-blue"></i>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Total Applications</dt>
+                            <dd class="text-lg font-medium text-gray-900">{{ stats.total_applications if stats else 0 }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pending Applications -->
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-clock text-2xl text-customer-orange"></i>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Pending Review</dt>
+                            <dd class="text-lg font-medium text-gray-900">{{ stats.pending_applications if stats else 0 }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Approved Applications -->
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-check-circle text-2xl text-customer-green"></i>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Approved</dt>
+                            <dd class="text-lg font-medium text-gray-900">{{ stats.approved_applications if stats else 0 }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="bg-white shadow rounded-lg">
+        <div class="px-4 py-5 sm:p-6">
+            <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+                <i class="fas fa-bolt mr-2"></i>
+                Quick Actions
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <a href="{{ url_for('customer.properties') }}" 
+                   class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-customer-blue hover:bg-blue-700 transition duration-200">
+                    <i class="fas fa-search mr-2"></i>
+                    Browse Properties
+                </a>
+                <a href="{{ url_for('customer.mortgages') }}" 
+                   class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-customer-green hover:bg-green-700 transition duration-200">
+                    <i class="fas fa-file-contract mr-2"></i>
+                    View Applications
+                </a>
+                <a href="{{ url_for('customer.profile') }}" 
+                   class="inline-flex items-center justify-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-customer-purple hover:bg-purple-700 transition duration-200">
+                    <i class="fas fa-user mr-2"></i>
+                    Update Profile
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Applications -->
+    {% if mortgages and mortgages|length > 0 %}
+    <div class="bg-white shadow rounded-lg">
+        <div class="px-4 py-5 sm:p-6">
+            <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+                <i class="fas fa-list mr-2"></i>
+                Recent Applications
+            </h3>
+            
+            <div class="overflow-hidden">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Property</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Applied</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for mortgage in mortgages[:5] %}
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm font-medium text-gray-900">{{ mortgage.property.title or mortgage.property.name }}</div>
+                                <div class="text-sm text-gray-500">{{ mortgage.property.location or mortgage.property.address }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                                ${{ "{:,.0f}".format(mortgage.amount) }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                    {% if mortgage.status == 'approved' %}bg-green-100 text-green-800
+                                    {% elif mortgage.status == 'rejected' %}bg-red-100 text-red-800
+                                    {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                    {{ mortgage.status.title() }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                                {{ mortgage.created_at.strftime('%b %d, %Y') }}
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <a href="{{ url_for('customer.mortgage_detail', mortgage_id=mortgage.id) }}" 
+                                   class="text-customer-blue hover:text-blue-900">
+                                    <i class="fas fa-eye mr-1"></i>
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="mt-4 flex justify-end">
+                <a href="{{ url_for('customer.mortgages') }}" 
+                   class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-customer-blue bg-blue-50 hover:bg-blue-100">
+                    View All Applications
+                    <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recent Properties -->
+    {% if recent_properties and recent_properties|length > 0 %}
+    <div class="bg-white shadow rounded-lg">
+        <div class="px-4 py-5 sm:p-6">
+            <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
+                <i class="fas fa-home mr-2"></i>
+                Recently Added Properties
+            </h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for property in recent_properties %}
+                <div class="bg-white border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition duration-200">
+                    <div class="h-48 bg-gradient-to-br from-blue-100 to-indigo-100">
+                        {% if property.images.first() %}
+                            <img src="{{ url_for('static', filename='uploads/' + property.images.first().file_path) }}" 
+                                 alt="{{ property.title or property.name }}" 
+                                 class="w-full h-full object-cover">
+                        {% else %}
+                            <div class="w-full h-full flex items-center justify-center">
+                                <i class="fas fa-home text-6xl text-blue-300"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="p-4">
+                        <h4 class="text-lg font-semibold text-gray-900 mb-2">{{ property.title or property.name }}</h4>
+                        <p class="text-sm text-gray-600 mb-2">{{ property.location or property.address }}</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-lg font-bold text-customer-green">${{ "{:,.0f}".format(property.get_current_price()) }}</span>
+                            <a href="{{ url_for('customer.property_detail', property_id=property.id) }}" 
+                               class="text-customer-blue hover:text-blue-700 text-sm font-medium">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="mt-4 flex justify-end">
+                <a href="{{ url_for('customer.properties') }}" 
+                   class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-customer-blue bg-blue-50 hover:bg-blue-100">
+                    Browse All Properties
+                    <i class="fas fa-arrow-right ml-2"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Profile Completion -->
+    {% if not customer_personal or not customer_employment %}
+    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
+        <div class="flex">
+            <div class="flex-shrink-0">
+                <i class="fas fa-exclamation-triangle text-yellow-400"></i>
+            </div>
+            <div class="ml-3">
+                <h3 class="text-sm font-medium text-yellow-800">Complete Your Profile</h3>
+                <div class="mt-2 text-sm text-yellow-700">
+                    <p>To apply for mortgages, please complete your personal and employment information.</p>
+                </div>
+                <div class="mt-4">
+                    <a href="{{ url_for('customer.profile') }}" 
+                       class="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-yellow-800 bg-yellow-100 hover:bg-yellow-200">
+                        Complete Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

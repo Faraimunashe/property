@@ -1,0 +1,109 @@
+{% extends "customer/layout.html" %}
+
+{% block title %}Edit Personal Information{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Personal Information</h1>
+            <p class="mt-2 text-gray-600">Update your personal details</p>
+        </div>
+        <a href="{{ url_for('customer.profile') }}" 
+           class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+            <i class="fas fa-arrow-left mr-2"></i>
+            Back to Profile
+        </a>
+    </div>
+
+    <!-- Form -->
+    <div class="bg-white shadow rounded-lg">
+        <div class="p-6">
+            <form method="POST" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- First Names -->
+                    <div>
+                        <label for="firstnames" class="block text-sm font-medium text-gray-700 mb-2">First Names</label>
+                        <input type="text" name="firstnames" id="firstnames" 
+                               value="{{ customer_personal.firstnames if customer_personal else '' }}"
+                               required
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+
+                    <!-- Surname -->
+                    <div>
+                        <label for="surname" class="block text-sm font-medium text-gray-700 mb-2">Surname</label>
+                        <input type="text" name="surname" id="surname" 
+                               value="{{ customer_personal.surname if customer_personal else '' }}"
+                               required
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+
+                    <!-- National ID -->
+                    <div>
+                        <label for="nationalid" class="block text-sm font-medium text-gray-700 mb-2">National ID</label>
+                        <input type="text" name="nationalid" id="nationalid" 
+                               value="{{ customer_personal.nationalid if customer_personal else '' }}"
+                               required
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+
+                    <!-- Gender -->
+                    <div>
+                        <label for="gender" class="block text-sm font-medium text-gray-700 mb-2">Gender</label>
+                        <select name="gender" id="gender" required
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">Select gender...</option>
+                            <option value="male" {% if customer_personal and customer_personal.gender == 'male' %}selected{% endif %}>Male</option>
+                            <option value="female" {% if customer_personal and customer_personal.gender == 'female' %}selected{% endif %}>Female</option>
+                        </select>
+                    </div>
+
+                    <!-- Marital Status -->
+                    <div>
+                        <label for="marital_status" class="block text-sm font-medium text-gray-700 mb-2">Marital Status</label>
+                        <select name="marital_status" id="marital_status" required
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            <option value="">Select marital status...</option>
+                            <option value="single" {% if customer_personal and customer_personal.marital_status == 'single' %}selected{% endif %}>Single</option>
+                            <option value="married" {% if customer_personal and customer_personal.marital_status == 'married' %}selected{% endif %}>Married</option>
+                            <option value="divorced" {% if customer_personal and customer_personal.marital_status == 'divorced' %}selected{% endif %}>Divorced</option>
+                            <option value="widowed" {% if customer_personal and customer_personal.marital_status == 'widowed' %}selected{% endif %}>Widowed</option>
+                        </select>
+                    </div>
+
+                    <!-- Phone -->
+                    <div>
+                        <label for="phone" class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                        <input type="tel" name="phone" id="phone" 
+                               value="{{ customer_personal.phone if customer_personal else '' }}"
+                               required
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+                </div>
+
+                <!-- Address -->
+                <div>
+                    <label for="address" class="block text-sm font-medium text-gray-700 mb-2">Address</label>
+                    <textarea name="address" id="address" rows="3" required
+                              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">{{ customer_personal.address if customer_personal else '' }}</textarea>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex justify-end space-x-4">
+                    <a href="{{ url_for('customer.profile') }}" 
+                       class="px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                        Cancel
+                    </a>
+                    <button type="submit" 
+                            class="px-6 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
+                        <i class="fas fa-save mr-2"></i>
+                        Save Information
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

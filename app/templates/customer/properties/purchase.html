@@ -1,0 +1,176 @@
+{% extends "customer/layout.html" %}
+
+{% block title %}Purchase Property - {{ property.title }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 py-8">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold text-gray-900">Purchase Property</h1>
+                    <p class="text-gray-600 mt-2">Complete your property purchase using mobile money</p>
+                </div>
+                <a href="{{ url_for('customer.property_detail', property_id=property.id) }}" 
+                   class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg transition duration-200">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Back to Property
+                </a>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Property Summary -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Property Summary</h2>
+                
+                <!-- Property Image -->
+                {% if property.images and property.images.count() > 0 %}
+                <div class="mb-4">
+                    <img src="{{ url_for('static', filename='uploads/' + property.images[0].filename) }}" 
+                         alt="{{ property.title }}" 
+                         class="w-full h-48 object-cover rounded-lg">
+                </div>
+                {% else %}
+                <div class="mb-4">
+                    <div class="w-full h-48 bg-gray-200 rounded-lg flex items-center justify-center">
+                        <div class="text-center text-gray-500">
+                            <i class="fas fa-home text-4xl mb-2"></i>
+                            <p class="text-sm">No image available</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Property Details -->
+                <div class="space-y-3">
+                    <div>
+                        <h3 class="font-medium text-gray-900">{{ property.title }}</h3>
+                        <p class="text-gray-600">{{ property.location }}</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <span class="text-gray-500">Bedrooms:</span>
+                            <span class="font-medium">{{ property.bedrooms }}</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">Bathrooms:</span>
+                            <span class="font-medium">{{ property.bathrooms }}</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">Area:</span>
+                            <span class="font-medium">{{ property.area }} sq ft</span>
+                        </div>
+                        <div>
+                            <span class="text-gray-500">Type:</span>
+                            <span class="font-medium">{{ property.type.name if property.type else 'N/A' }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Purchase Form -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Complete Purchase</h2>
+                
+                <!-- Price Display -->
+                <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-green-600">${{ "{:,.0f}".format(property.get_current_price()) }}</div>
+                        <div class="text-sm text-green-700">Total Purchase Price</div>
+                    </div>
+                </div>
+
+                <!-- Purchase Form -->
+                <form method="POST" action="{{ url_for('customer.process_purchase', property_id=property.id) }}">
+                    <div class="space-y-4">
+                        <!-- Payment Method -->
+                        <div>
+                            <label for="payment_method" class="block text-sm font-medium text-gray-700 mb-2">
+                                Payment Method
+                            </label>
+                            <select name="payment_method" id="payment_method" required
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                                <option value="">Select payment method</option>
+                                <option value="paynow">PayNow</option>
+                                <option value="ecocash">EcoCash</option>
+                                <option value="onemoney">OneMoney</option>
+                            </select>
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div>
+                            <label for="phone_number" class="block text-sm font-medium text-gray-700 mb-2">
+                                Mobile Money Phone Number
+                            </label>
+                            <input type="tel" name="phone_number" id="phone_number" required
+                                   placeholder="Enter your mobile money phone number"
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                        </div>
+
+                        <!-- Confirmation -->
+                        <div>
+                            <label for="confirm_purchase" class="block text-sm font-medium text-gray-700 mb-2">
+                                Confirmation
+                            </label>
+                            <select name="confirm_purchase" id="confirm_purchase" required
+                                    class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                                <option value="">Please confirm your purchase</option>
+                                <option value="yes">Yes, I confirm this purchase</option>
+                            </select>
+                        </div>
+
+                        <!-- Terms and Conditions -->
+                        <div class="bg-gray-50 border border-gray-200 rounded-lg p-4">
+                            <h4 class="font-medium text-gray-900 mb-2">Terms and Conditions</h4>
+                            <ul class="text-sm text-gray-600 space-y-1">
+                                <li>• Payment will be processed immediately upon confirmation</li>
+                                <li>• Property ownership will be transferred to you upon successful payment</li>
+                                <li>• All sales are final and non-refundable</li>
+                                <li>• You will receive a purchase confirmation via email</li>
+                            </ul>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" 
+                                class="w-full bg-green-600 text-white py-3 px-4 rounded-lg hover:bg-green-700 transition duration-200 font-medium">
+                            <i class="fas fa-credit-card mr-2"></i>
+                            Complete Purchase - ${{ "{:,.0f}".format(property.get_current_price()) }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Payment Methods Info -->
+        <div class="mt-8 bg-white rounded-lg shadow-md p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">Supported Payment Methods</h3>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="text-center">
+                    <div class="bg-blue-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-mobile-alt text-blue-600 text-xl"></i>
+                    </div>
+                    <h4 class="font-medium text-gray-900">PayNow</h4>
+                    <p class="text-sm text-gray-600">Instant mobile payments</p>
+                </div>
+                <div class="text-center">
+                    <div class="bg-green-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-wallet text-green-600 text-xl"></i>
+                    </div>
+                    <h4 class="font-medium text-gray-900">EcoCash</h4>
+                    <p class="text-sm text-gray-600">Econet mobile money</p>
+                </div>
+                <div class="text-center">
+                    <div class="bg-purple-100 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-credit-card text-purple-600 text-xl"></i>
+                    </div>
+                    <h4 class="font-medium text-gray-900">OneMoney</h4>
+                    <p class="text-sm text-gray-600">NetOne mobile money</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

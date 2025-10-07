@@ -1,0 +1,157 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Mortgage Management - Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Mortgage Management</h1>
+            <p class="mt-2 text-gray-600">Manage all mortgage applications on the platform.</p>
+        </div>
+    </div>
+
+    <!-- Search and Filter Form -->
+    <div class="bg-white shadow rounded-lg p-6">
+        <form method="GET" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                {{ form.search.label(class="block text-sm font-medium text-gray-700 mb-2") }}
+                {{ form.search() }}
+            </div>
+            <div>
+                {{ form.status.label(class="block text-sm font-medium text-gray-700 mb-2") }}
+                {{ form.status() }}
+            </div>
+            <div class="flex items-end">
+                {{ form.submit() }}
+            </div>
+        </form>
+    </div>
+
+    <!-- Mortgages Table -->
+    <div class="bg-white shadow overflow-hidden sm:rounded-md">
+        <div class="px-4 py-5 sm:px-6">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">All Mortgage Applications</h3>
+            <p class="mt-1 max-w-2xl text-sm text-gray-500">Complete list of mortgage applications</p>
+        </div>
+        {% if mortgages.items %}
+        <ul class="divide-y divide-gray-200">
+            {% for mortgage in mortgages.items %}
+            <li>
+                <div class="px-4 py-4 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 h-10 w-10">
+                            <div class="h-10 w-10 rounded-full bg-yellow-100 flex items-center justify-center">
+                                <i class="fas fa-university text-yellow-600"></i>
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <div class="flex items-center">
+                                <p class="text-sm font-medium text-gray-900">${{ "%.2f"|format(mortgage.amount) }}</p>
+                                <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                    {% if mortgage.status == 'approved' %}bg-green-100 text-green-800
+                                    {% elif mortgage.status == 'pending' %}bg-yellow-100 text-yellow-800
+                                    {% else %}bg-red-100 text-red-800{% endif %}">
+                                    {{ mortgage.status.title() }}
+                                </span>
+                            </div>
+                            <div class="flex items-center text-sm text-gray-500">
+                                <p>{{ mortgage.user.name }}</p>
+                                <span class="mx-2">•</span>
+                                <p>{{ mortgage.bank.name }}</p>
+                                <span class="mx-2">•</span>
+                                <p>{{ mortgage.property.name }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <a href="{{ url_for('admin.mortgage_detail', mortgage_id=mortgage.id) }}" 
+                           class="text-blue-600 hover:text-blue-900 text-sm font-medium">
+                            View Details
+                        </a>
+                        <span class="text-sm text-gray-500">{{ mortgage.created_at.strftime('%b %d, %Y') }}</span>
+                    </div>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="px-4 py-8 text-center">
+            <i class="fas fa-university text-gray-400 text-4xl mb-4"></i>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">No mortgage applications found</h3>
+            <p class="text-gray-500">No mortgage applications match your search criteria.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if mortgages.pages > 1 %}
+    <div class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
+        <div class="flex-1 flex justify-between sm:hidden">
+            {% if mortgages.has_prev %}
+                <a href="{{ url_for('admin.mortgages', page=mortgages.prev_num, search=form.search.data, status=form.status.data) }}" 
+                   class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                    Previous
+                </a>
+            {% endif %}
+            {% if mortgages.has_next %}
+                <a href="{{ url_for('admin.mortgages', page=mortgages.next_num, search=form.search.data, status=form.status.data) }}" 
+                   class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                    Next
+                </a>
+            {% endif %}
+        </div>
+        <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+            <div>
+                <p class="text-sm text-gray-700">
+                    Showing
+                    <span class="font-medium">{{ (mortgages.page - 1) * mortgages.per_page + 1 }}</span>
+                    to
+                    <span class="font-medium">{{ mortgages.page * mortgages.per_page if mortgages.page * mortgages.per_page < mortgages.total else mortgages.total }}</span>
+                    of
+                    <span class="font-medium">{{ mortgages.total }}</span>
+                    results
+                </p>
+            </div>
+            <div>
+                <nav class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px" aria-label="Pagination">
+                    {% if mortgages.has_prev %}
+                        <a href="{{ url_for('admin.mortgages', page=mortgages.prev_num, search=form.search.data, status=form.status.data) }}" 
+                           class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                            <i class="fas fa-chevron-left"></i>
+                        </a>
+                    {% endif %}
+                    
+                    {% for page_num in mortgages.iter_pages() %}
+                        {% if page_num %}
+                            {% if page_num != mortgages.page %}
+                                <a href="{{ url_for('admin.mortgages', page=page_num, search=form.search.data, status=form.status.data) }}" 
+                                   class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                    {{ page_num }}
+                                </a>
+                            {% else %}
+                                <span class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-blue-50 text-sm font-medium text-blue-600">
+                                    {{ page_num }}
+                                </span>
+                            {% endif %}
+                        {% else %}
+                            <span class="relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium text-gray-700">
+                                ...
+                            </span>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if mortgages.has_next %}
+                        <a href="{{ url_for('admin.mortgages', page=mortgages.next_num, search=form.search.data, status=form.status.data) }}" 
+                           class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50">
+                            <i class="fas fa-chevron-right"></i>
+                        </a>
+                    {% endif %}
+                </nav>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

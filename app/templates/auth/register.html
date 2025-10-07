@@ -1,0 +1,78 @@
+{% extends "auth/layout.html" %}
+
+{% block title %}Select Your Role - Property Platform{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <div>
+            <div class="mx-auto h-12 w-12 flex items-center justify-center rounded-full bg-green-100">
+                <i class="fas fa-user-plus text-green-600 text-xl"></i>
+            </div>
+            <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">
+                Join Property Platform
+            </h2>
+            <p class="mt-2 text-center text-sm text-gray-600">
+                Select your role to get started
+            </p>
+        </div>
+        
+        <form class="mt-8 space-y-6" method="POST">
+            {{ form.hidden_tag() }}
+            <div class="space-y-4">
+                <div class="space-y-3">
+                    {% for value, label in form.role.choices %}
+                        <div class="relative">
+                            <input type="radio" id="role_{{ value }}" name="role" value="{{ value }}" 
+                                   class="sr-only peer" {% if form.role.data == value %}checked{% endif %}>
+                            <label for="role_{{ value }}" 
+                                   class="flex items-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer hover:border-blue-300 peer-checked:border-blue-500 peer-checked:bg-blue-50 transition-colors">
+                                <div class="flex items-center space-x-3">
+                                    <div class="flex-shrink-0">
+                                        {% if value == '2' %}
+                                            <i class="fas fa-user-tie text-blue-600 text-xl"></i>
+                                        {% elif value == '3' %}
+                                            <i class="fas fa-university text-green-600 text-xl"></i>
+                                        {% else %}
+                                            <i class="fas fa-user text-purple-600 text-xl"></i>
+                                        {% endif %}
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-medium text-gray-900">
+                                            {{ label.split(' - ')[0] }}
+                                        </div>
+                                        <div class="text-sm text-gray-500">
+                                            {{ label.split(' - ')[1] }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </label>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                {% if form.role.errors %}
+                    <div class="text-sm text-red-600">
+                        {% for error in form.role.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+
+            <div>
+                {{ form.submit() }}
+            </div>
+            
+            <div class="text-center">
+                <p class="text-sm text-gray-600">
+                    Already have an account?
+                    <a href="{{ url_for('auth.login') }}" class="font-medium text-blue-600 hover:text-blue-500">
+                        Sign in
+                    </a>
+                </p>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,148 @@
+{% extends "agent/layout.html" %}
+
+{% block title %}Agent Dashboard - Property Platform{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <div>
+        <h1 class="text-3xl font-bold text-gray-900">Agent Dashboard</h1>
+        <p class="mt-2 text-gray-600">Welcome back, {{ current_user.name }}! Manage your properties here.</p>
+    </div>
+
+    <!-- Statistics Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-home text-blue-600 text-2xl"></i>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Total Properties</dt>
+                            <dd class="text-lg font-medium text-gray-900">{{ total_properties }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-check-circle text-green-600 text-2xl"></i>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Available</dt>
+                            <dd class="text-lg font-medium text-gray-900">{{ properties|selectattr('status', 'equalto', 'available')|list|length }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-dollar-sign text-purple-600 text-2xl"></i>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Total Value</dt>
+                            <dd class="text-lg font-medium text-gray-900">${{ "{:,.0f}".format(total_value) }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-wallet text-yellow-600 text-2xl"></i>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Balance</dt>
+                            <dd class="text-lg font-medium text-gray-900">${{ "%.2f"|format(current_user.agent.balance.balance) if current_user.agent.balance else "0.00" }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="bg-white shadow rounded-lg">
+        <div class="px-4 py-5 sm:p-6">
+            <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Quick Actions</h3>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <a href="{{ url_for('agent.add_property') }}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
+                    <i class="fas fa-plus mr-2"></i>
+                    Add Property
+                </a>
+                <a href="{{ url_for('agent.properties') }}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700">
+                    <i class="fas fa-home mr-2"></i>
+                    Manage Properties
+                </a>
+                <a href="{{ url_for('agent.balance') }}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-purple-600 hover:bg-purple-700">
+                    <i class="fas fa-dollar-sign mr-2"></i>
+                    View Balance
+                </a>
+                <a href="{{ url_for('agent.ml_insights') }}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-yellow-600 hover:bg-yellow-700">
+                    <i class="fas fa-brain mr-2"></i>
+                    AI Insights
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Properties -->
+    <div class="bg-white shadow rounded-lg">
+        <div class="px-4 py-5 sm:p-6">
+            <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Your Properties</h3>
+            {% if properties %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for property in properties[:6] %}
+                <div class="border border-gray-200 rounded-lg p-4">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="text-sm font-medium text-gray-900">{{ property.name }}</h4>
+                        <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium
+                            {% if property.status == 'available' %}bg-green-100 text-green-800
+                            {% else %}bg-red-100 text-red-800{% endif %}">
+                            {{ property.status.title() }}
+                        </span>
+                    </div>
+                    <p class="text-xs text-gray-500 mb-2">{{ property.address[:40] }}{% if property.address|length > 40 %}...{% endif %}</p>
+                    <div class="flex items-center justify-between text-xs text-gray-500">
+                        <span>{{ property.area }} sqm</span>
+                        <span class="font-medium text-gray-900">${{ "%.0f"|format(property.get_current_price()) }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% if properties|length > 6 %}
+            <div class="mt-4 text-center">
+                <a href="{{ url_for('agent.properties') }}" class="text-blue-600 hover:text-blue-900 text-sm font-medium">
+                    View all properties →
+                </a>
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="text-center py-8">
+                <i class="fas fa-home text-gray-400 text-4xl mb-4"></i>
+                <p class="text-gray-500">No properties listed yet.</p>
+                <a href="{{ url_for('agent.add_property') }}" class="mt-4 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
+                    <i class="fas fa-plus mr-2"></i>
+                    Add Your First Property
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

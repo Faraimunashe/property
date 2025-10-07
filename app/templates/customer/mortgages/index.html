@@ -1,0 +1,106 @@
+{% extends "customer/layout.html" %}
+
+{% block title %}My Mortgage Applications{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">My Mortgage Applications</h1>
+            <p class="mt-2 text-gray-600">Track your mortgage application status</p>
+        </div>
+        <a href="{{ url_for('customer.properties') }}" 
+           class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-customer-blue hover:bg-blue-700">
+            <i class="fas fa-search mr-2"></i>
+            Browse Properties
+        </a>
+    </div>
+
+    <!-- Applications List -->
+    {% if mortgages and mortgages|length > 0 %}
+    <div class="space-y-4">
+        {% for mortgage in mortgages %}
+        <div class="bg-white shadow rounded-lg">
+            <div class="p-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex-1">
+                        <div class="flex items-center space-x-4">
+                            <div class="flex-shrink-0">
+                                {% if mortgage.property.images.first() %}
+                                    <img src="{{ url_for('static', filename='uploads/' + mortgage.property.images.first().file_path) }}" 
+                                         alt="{{ mortgage.property.title or mortgage.property.name }}" 
+                                         class="h-16 w-16 object-cover rounded-lg">
+                                {% else %}
+                                    <div class="h-16 w-16 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-home text-2xl text-blue-300"></i>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-lg font-medium text-gray-900">{{ mortgage.property.title or mortgage.property.name }}</h3>
+                                <p class="text-sm text-gray-600">{{ mortgage.property.location or mortgage.property.address }}</p>
+                                <div class="flex items-center space-x-4 mt-2">
+                                    <span class="text-sm text-gray-500">
+                                        <i class="fas fa-dollar-sign mr-1"></i>
+                                        ${{ "{:,.0f}".format(mortgage.amount) }}
+                                    </span>
+                                    <span class="text-sm text-gray-500">
+                                        <i class="fas fa-calendar mr-1"></i>
+                                        {{ mortgage.loan_term }} years
+                                    </span>
+                                    <span class="text-sm text-gray-500">
+                                        <i class="fas fa-credit-card mr-1"></i>
+                                        Credit Score: {{ mortgage.credit_score }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <div class="mb-2">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                        {% if mortgage.status == 'approved' %}bg-green-100 text-green-800
+                                        {% elif mortgage.status == 'rejected' %}bg-red-100 text-red-800
+                                        {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                        {% if mortgage.status == 'approved' %}
+                                            <i class="fas fa-check-circle mr-1"></i>
+                                        {% elif mortgage.status == 'rejected' %}
+                                            <i class="fas fa-times-circle mr-1"></i>
+                                        {% else %}
+                                            <i class="fas fa-clock mr-1"></i>
+                                        {% endif %}
+                                        {{ mortgage.status.title() }}
+                                    </span>
+                                </div>
+                                <div class="text-sm text-gray-500">
+                                    Applied {{ mortgage.created_at.strftime('%b %d, %Y') }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="ml-4">
+                        <a href="{{ url_for('customer.mortgage_detail', mortgage_id=mortgage.id) }}" 
+                           class="inline-flex items-center px-3 py-2 border border-transparent text-sm font-medium rounded-md text-customer-blue bg-blue-50 hover:bg-blue-100">
+                            <i class="fas fa-eye mr-2"></i>
+                            View Details
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <!-- Empty State -->
+    <div class="text-center py-12">
+        <i class="fas fa-file-contract text-6xl text-gray-400 mb-4"></i>
+        <h3 class="text-lg font-medium text-gray-900 mb-2">No mortgage applications yet</h3>
+        <p class="text-gray-500 mb-6">Start browsing properties and apply for mortgages to see them here.</p>
+        <a href="{{ url_for('customer.properties') }}" 
+           class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-customer-blue hover:bg-blue-700">
+            <i class="fas fa-search mr-2"></i>
+            Browse Properties
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

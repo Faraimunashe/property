@@ -1,0 +1,98 @@
+{% extends "admin/layout.html" %}
+
+{% block title %}Type Management - Admin{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Type Management</h1>
+            <p class="mt-2 text-gray-600">Manage property types for the platform.</p>
+        </div>
+    </div>
+
+    <!-- Add Type Form -->
+    <div class="bg-white shadow rounded-lg p-6">
+        <h3 class="text-lg font-medium text-gray-900 mb-4">Add New Type</h3>
+        <form method="POST" action="{{ url_for('admin.create_type') }}">
+            {{ form.hidden_tag() }}
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="md:col-span-2">
+                    {{ form.name.label(class="block text-sm font-medium text-gray-700 mb-2") }}
+                    {{ form.name() }}
+                    {% if form.name.errors %}
+                        <div class="mt-1 text-sm text-red-600">
+                            {% for error in form.name.errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="flex items-end">
+                    {{ form.submit() }}
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Types List -->
+    <div class="bg-white shadow overflow-hidden sm:rounded-md">
+        <div class="px-4 py-5 sm:px-6">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">All Types</h3>
+            <p class="mt-1 max-w-2xl text-sm text-gray-500">Manage existing property types</p>
+        </div>
+        {% if types %}
+        <ul class="divide-y divide-gray-200">
+            {% for type in types %}
+            <li>
+                <div class="px-4 py-4 flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 h-10 w-10">
+                            <div class="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center">
+                                <i class="fas fa-list text-green-600"></i>
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <div class="flex items-center">
+                                <p class="text-sm font-medium text-gray-900">{{ type.name }}</p>
+                                <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                    {{ type.properties.count() }} properties
+                                </span>
+                            </div>
+                            <div class="text-sm text-gray-500">
+                                Created {{ type.created_at.strftime('%b %d, %Y') }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <a href="{{ url_for('admin.edit_type', type_id=type.id) }}" 
+                           class="text-blue-600 hover:text-blue-900 text-sm font-medium">
+                            Edit
+                        </a>
+                        {% if type.properties.count() == 0 %}
+                        <form method="POST" action="{{ url_for('admin.delete_type', type_id=type.id) }}" 
+                              class="inline" 
+                              onsubmit="return confirm('Are you sure you want to delete this type? This action cannot be undone.')">
+                            <button type="submit" class="text-red-600 hover:text-red-900 text-sm font-medium">
+                                Delete
+                            </button>
+                        </form>
+                        {% else %}
+                        <span class="text-gray-400 text-sm">Cannot delete (in use)</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="px-4 py-8 text-center">
+            <i class="fas fa-list text-gray-400 text-4xl mb-4"></i>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">No types found</h3>
+            <p class="text-gray-500">Get started by creating your first property type.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Bank Dashboard{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'bank-blue': '#1e40af',
+                        'bank-green': '#059669',
+                        'bank-red': '#dc2626',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-2xl font-bold text-bank-blue">
+                            <i class="fas fa-university mr-2"></i>
+                            Bank Portal
+                        </h1>
+                    </div>
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="{{ url_for('bank.dashboard') }}" 
+                           class="{% if request.endpoint == 'bank.dashboard' %}bg-bank-blue text-white{% else %}text-gray-700 hover:text-bank-blue{% endif %} px-3 py-2 rounded-md text-sm font-medium transition duration-200">
+                            <i class="fas fa-tachometer-alt mr-1"></i>
+                            Dashboard
+                        </a>
+                        <a href="{{ url_for('bank.mortgages') }}" 
+                           class="{% if request.endpoint == 'bank.mortgages' %}bg-bank-blue text-white{% else %}text-gray-700 hover:text-bank-blue{% endif %} px-3 py-2 rounded-md text-sm font-medium transition duration-200">
+                            <i class="fas fa-home mr-1"></i>
+                            Mortgages
+                        </a>
+                        <a href="{{ url_for('bank.customers') }}" 
+                           class="{% if request.endpoint == 'bank.customers' %}bg-bank-blue text-white{% else %}text-gray-700 hover:text-bank-blue{% endif %} px-3 py-2 rounded-md text-sm font-medium transition duration-200">
+                            <i class="fas fa-users mr-1"></i>
+                            Customers
+                        </a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-gray-600">
+                        <i class="fas fa-user mr-1"></i>
+                        {{ current_user.name }}
+                    </span>
+                    <a href="{{ url_for('auth.logout') }}" 
+                       class="text-gray-600 hover:text-red-600 transition duration-200">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} bg-{% if category == 'success' %}green-100 border-green-400 text-green-700{% elif category == 'error' %}red-100 border-red-400 text-red-700{% else %}blue-100 border-blue-400 text-blue-700{% endif %} border px-4 py-3 rounded mb-4">
+                        <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'error' %}exclamation-circle{% else %}info-circle{% endif %} mr-2"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-12">
+        <div class="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
+            <div class="text-center text-sm text-gray-500">
+                <p>&copy; 2025 Property Platform - Bank Portal. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>

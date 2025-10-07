@@ -1,0 +1,202 @@
+{% extends "agent/layout.html" %}
+
+{% block title %}Balance & Earnings - Agent{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Balance & Earnings</h1>
+            <p class="mt-2 text-gray-600">Track your earnings and manage your balance.</p>
+        </div>
+        <a href="{{ url_for('agent.request_withdrawal') }}" 
+           class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
+            <i class="fas fa-money-bill-wave mr-2"></i>
+            Request Withdrawal
+        </a>
+    </div>
+
+    <!-- Balance Overview -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-wallet text-green-600 text-2xl"></i>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Current Balance</dt>
+                            <dd class="text-lg font-medium text-gray-900">${{ "%.2f"|format(balance.balance) if balance else "0.00" }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-chart-line text-blue-600 text-2xl"></i>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Total Earnings</dt>
+                            <dd class="text-lg font-medium text-gray-900">${{ "%.2f"|format(total_earnings) }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white overflow-hidden shadow rounded-lg">
+            <div class="p-5">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-home text-purple-600 text-2xl"></i>
+                    </div>
+                    <div class="ml-5 w-0 flex-1">
+                        <dl>
+                            <dt class="text-sm font-medium text-gray-500 truncate">Properties Sold</dt>
+                            <dd class="text-lg font-medium text-gray-900">{{ recent_transactions|length }}</dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Transactions -->
+    <div class="bg-white shadow overflow-hidden sm:rounded-md">
+        <div class="px-4 py-5 sm:px-6">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">Recent Transactions</h3>
+            <p class="mt-1 max-w-2xl text-sm text-gray-500">Latest completed transactions from your properties</p>
+        </div>
+        {% if recent_transactions %}
+        <ul class="divide-y divide-gray-200">
+            {% for transaction in recent_transactions %}
+            <li class="px-4 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 h-10 w-10">
+                            <div class="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center">
+                                <i class="fas fa-check text-green-600"></i>
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <div class="flex items-center">
+                                <p class="text-sm font-medium text-gray-900">${{ "%.2f"|format(transaction.amount) }}</p>
+                                <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                    Completed
+                                </span>
+                            </div>
+                            <div class="flex items-center text-sm text-gray-500">
+                                <p>{{ transaction.property.name }}</p>
+                                <span class="mx-2">•</span>
+                                <p>{{ transaction.user.name }}</p>
+                                <span class="mx-2">•</span>
+                                <p>{{ transaction.method.title() }}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <span class="text-sm text-gray-500">{{ transaction.created_at.strftime('%b %d, %Y') }}</span>
+                    </div>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="px-4 py-8 text-center">
+            <i class="fas fa-exchange-alt text-gray-400 text-4xl mb-4"></i>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">No transactions yet</h3>
+            <p class="text-gray-500">Your completed transactions will appear here.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Withdrawal Requests -->
+    <div class="bg-white shadow overflow-hidden sm:rounded-md">
+        <div class="px-4 py-5 sm:px-6">
+            <h3 class="text-lg leading-6 font-medium text-gray-900">Recent Withdrawal Requests</h3>
+            <p class="mt-1 max-w-2xl text-sm text-gray-500">Your recent withdrawal requests and their status</p>
+        </div>
+        {% if withdrawal_requests %}
+        <ul class="divide-y divide-gray-200">
+            {% for request in withdrawal_requests %}
+            <li class="px-4 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 h-10 w-10">
+                            <div class="h-10 w-10 rounded-full 
+                                {% if request.status == 'completed' %}bg-green-100
+                                {% elif request.status == 'approved' %}bg-blue-100
+                                {% elif request.status == 'rejected' %}bg-red-100
+                                {% else %}bg-yellow-100{% endif %} flex items-center justify-center">
+                                <i class="fas fa-money-bill-wave 
+                                    {% if request.status == 'completed' %}text-green-600
+                                    {% elif request.status == 'approved' %}text-blue-600
+                                    {% elif request.status == 'rejected' %}text-red-600
+                                    {% else %}text-yellow-600{% endif %}"></i>
+                            </div>
+                        </div>
+                        <div class="ml-4">
+                            <div class="flex items-center">
+                                <p class="text-sm font-medium text-gray-900">${{ "%.2f"|format(request.amount) }}</p>
+                                <span class="ml-2 inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                    {% if request.status == 'completed' %}bg-green-100 text-green-800
+                                    {% elif request.status == 'approved' %}bg-blue-100 text-blue-800
+                                    {% elif request.status == 'rejected' %}bg-red-100 text-red-800
+                                    {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                    {{ request.status.title() }}
+                                </span>
+                            </div>
+                            <div class="text-sm text-gray-500">
+                                Requested {{ request.created_at.strftime('%b %d, %Y at %I:%M %p') }}
+                                {% if request.processed_at %}
+                                    • Processed {{ request.processed_at.strftime('%b %d, %Y') }}
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% if request.request_reason %}
+                    <div class="text-sm text-gray-500 max-w-xs truncate">
+                        {{ request.request_reason }}
+                    </div>
+                    {% endif %}
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="px-4 py-8 text-center">
+            <i class="fas fa-money-bill-wave text-gray-400 text-4xl mb-4"></i>
+            <h3 class="text-lg font-medium text-gray-900 mb-2">No withdrawal requests</h3>
+            <p class="text-gray-500">Your withdrawal requests will appear here.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Earnings Information -->
+    <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+        <div class="flex">
+            <div class="flex-shrink-0">
+                <i class="fas fa-info-circle text-blue-400"></i>
+            </div>
+            <div class="ml-3">
+                <h3 class="text-sm font-medium text-blue-800">Earnings Information</h3>
+                <div class="mt-2 text-sm text-blue-700">
+                    <ul class="list-disc list-inside space-y-1">
+                        <li>All proceeds from property sales go directly to you</li>
+                        <li>Earnings are added to your balance after transaction completion</li>
+                        <li>Withdrawal requests are processed within 2-3 business days</li>
+                        <li>Minimum withdrawal amount: $50</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

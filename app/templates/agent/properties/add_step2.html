@@ -1,0 +1,164 @@
+{% extends "agent/layout.html" %}
+
+{% block title %}Add Property - Step 2{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-4xl mx-auto">
+        <!-- Progress Bar -->
+        <div class="mb-8">
+            <div class="flex items-center justify-between mb-4">
+                <h1 class="text-3xl font-bold text-gray-900">Add New Property</h1>
+                <span class="text-sm text-gray-500">Step 2 of 4</span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2">
+                <div class="bg-blue-600 h-2 rounded-full" style="width: 50%"></div>
+            </div>
+            <div class="flex justify-between mt-2 text-xs text-gray-600">
+                <span class="text-green-600">✓ Basic Info</span>
+                <span class="font-medium text-blue-600">Features</span>
+                <span>Images & Amenities</span>
+                <span>Pricing</span>
+            </div>
+        </div>
+
+        <!-- Form -->
+        <div class="bg-white rounded-lg shadow-md p-8">
+            <h2 class="text-2xl font-semibold text-gray-900 mb-6">Property Features for ML Pricing</h2>
+            <p class="text-gray-600 mb-6">These details help our AI provide accurate price predictions.</p>
+            
+            <form method="POST">
+                {{ form.hidden_tag() }}
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Property Age -->
+                    <div>
+                        <label for="{{ form.age.id }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.age.label.text }}
+                        </label>
+                        {{ form.age() }}
+                        {% if form.age.errors %}
+                            <div class="mt-1 text-sm text-red-600">
+                                {% for error in form.age.errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Condition Score -->
+                    <div>
+                        <label for="{{ form.condition_score.id }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.condition_score.label.text }} <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.condition_score() }}
+                        {% if form.condition_score.errors %}
+                            <div class="mt-1 text-sm text-red-600">
+                                {% for error in form.condition_score.errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Renovation Year -->
+                    <div>
+                        <label for="{{ form.renovation_year.id }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.renovation_year.label.text }}
+                        </label>
+                        {{ form.renovation_year() }}
+                        {% if form.renovation_year.errors %}
+                            <div class="mt-1 text-sm text-red-600">
+                                {% for error in form.renovation_year.errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Neighborhood Rating -->
+                    <div>
+                        <label for="{{ form.neighborhood_rating.id }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.neighborhood_rating.label.text }} <span class="text-red-500">*</span>
+                        </label>
+                        {{ form.neighborhood_rating() }}
+                        {% if form.neighborhood_rating.errors %}
+                            <div class="mt-1 text-sm text-red-600">
+                                {% for error in form.neighborhood_rating.errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Proximity to Schools -->
+                    <div>
+                        <label for="{{ form.proximity_schools.id }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.proximity_schools.label.text }}
+                        </label>
+                        {{ form.proximity_schools() }}
+                        {% if form.proximity_schools.errors %}
+                            <div class="mt-1 text-sm text-red-600">
+                                {% for error in form.proximity_schools.errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Proximity to Hospitals -->
+                    <div>
+                        <label for="{{ form.proximity_hospitals.id }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.proximity_hospitals.label.text }}
+                        </label>
+                        {{ form.proximity_hospitals() }}
+                        {% if form.proximity_hospitals.errors %}
+                            <div class="mt-1 text-sm text-red-600">
+                                {% for error in form.proximity_hospitals.errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Proximity to Transport -->
+                    <div>
+                        <label for="{{ form.proximity_transport.id }}" class="block text-sm font-medium text-gray-700 mb-2">
+                            {{ form.proximity_transport.label.text }}
+                        </label>
+                        {{ form.proximity_transport() }}
+                        {% if form.proximity_transport.errors %}
+                            <div class="mt-1 text-sm text-red-600">
+                                {% for error in form.proximity_transport.errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Navigation Buttons -->
+                <div class="mt-8 flex justify-between">
+                    {{ form.previous_step() }}
+                    {{ form.next_step() }}
+                </div>
+            </form>
+        </div>
+
+        <!-- Help Text -->
+        <div class="mt-6 bg-green-50 border border-green-200 rounded-lg p-4">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-robot text-green-400"></i>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-green-800">AI Price Prediction</h3>
+                    <div class="mt-2 text-sm text-green-700">
+                        <p>Our machine learning model uses these features to provide accurate price predictions. The more accurate your information, the better the prediction will be.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

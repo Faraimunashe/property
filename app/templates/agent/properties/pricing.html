@@ -1,0 +1,331 @@
+{% extends "agent/layout.html" %}
+
+{% block title %}Set Property Price - {{ property.name }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Set Property Price</h1>
+            <p class="mt-2 text-gray-600">AI-powered price prediction for optimal market positioning.</p>
+        </div>
+        <a href="{{ url_for('agent.properties') }}" 
+           class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+            <i class="fas fa-arrow-left mr-2"></i>
+            Back to Properties
+        </a>
+    </div>
+
+    <!-- Property Info -->
+    <div class="bg-white shadow rounded-lg p-6">
+        <div class="flex items-center">
+            <div class="flex-shrink-0">
+                <div class="h-12 w-12 rounded-lg bg-blue-100 flex items-center justify-center">
+                    <i class="fas fa-home text-blue-600"></i>
+                </div>
+            </div>
+            <div class="ml-4">
+                <h3 class="text-lg font-medium text-gray-900">{{ property.name }}</h3>
+                <p class="text-sm text-gray-500">{{ property.address[:50] }}{% if property.address|length > 50 %}...{% endif %}</p>
+                <div class="mt-1 flex items-center text-sm text-gray-500">
+                    <span>{{ property.area }} sqm</span>
+                    <span class="mx-2">•</span>
+                    <span>{{ property.bathrooms }} bathrooms</span>
+                    <span class="mx-2">•</span>
+                    <span>{{ property.category.name }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Price Generation Section -->
+    <div class="bg-white shadow rounded-lg p-6">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h3 class="text-lg font-medium text-gray-900">AI Price Prediction</h3>
+                <p class="text-sm text-gray-500">Get AI-powered price recommendations for the Zimbabwean market</p>
+            </div>
+            <button id="generate-ai-price-btn" 
+                    class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed">
+                <i class="fas fa-brain mr-2"></i>
+                Generate AI Price
+            </button>
+        </div>
+
+        <!-- Processing Animation -->
+        <div id="processing-animation" class="hidden">
+            <div class="flex items-center justify-center py-8">
+                <div class="text-center">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mb-4"></div>
+                    <h4 class="text-lg font-medium text-gray-900 mb-2">Analyzing Property Features</h4>
+                    <p class="text-sm text-gray-500">Our AI is processing your property data and market conditions...</p>
+                    <div class="mt-4 space-y-2">
+                        <div class="flex items-center text-sm text-gray-600">
+                            <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                            <span>Analyzing property size and features</span>
+                        </div>
+                        <div class="flex items-center text-sm text-gray-600">
+                            <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                            <span>Evaluating neighborhood and location</span>
+                        </div>
+                        <div class="flex items-center text-sm text-gray-600">
+                            <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                            <span>Comparing with Zimbabwean market data</span>
+                        </div>
+                        <div class="flex items-center text-sm text-gray-600">
+                            <i class="fas fa-spinner fa-spin text-blue-500 mr-2"></i>
+                            <span>Generating price recommendation...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Price Prediction Results -->
+        <div id="ai-prediction-results" class="hidden">
+            <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-6">
+                <div class="flex items-center mb-4">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-brain text-blue-600 text-2xl"></i>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-lg font-medium text-blue-900">AI Price Prediction</h3>
+                        <p class="text-sm text-blue-700">Based on Zimbabwean market data and property features</p>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-blue-900" id="predicted-price">$0</div>
+                        <div class="text-sm text-blue-700">Predicted Price</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-green-600" id="confidence-score">0%</div>
+                        <div class="text-sm text-blue-700">Confidence Score</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-lg font-medium text-blue-900" id="price-per-sqm">$0/sqm</div>
+                        <div class="text-sm text-blue-700">Price per sqm</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-lg font-medium text-blue-900" id="model-version">v1.0</div>
+                        <div class="text-sm text-blue-700">Model Version</div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 p-4 bg-white rounded-lg">
+                    <h4 class="text-sm font-medium text-gray-900 mb-2">Zimbabwean Market Price Range</h4>
+                    <div class="flex items-center justify-between text-sm text-gray-600">
+                        <span>Min: $<span id="min-price">0</span></span>
+                        <span>Recommended: $<span id="recommended-price">0</span></span>
+                        <span>Max: $<span id="max-price">0</span></span>
+                    </div>
+                    <div class="mt-2 text-xs text-gray-500">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Prices are in USD and based on current Zimbabwean real estate market conditions
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div id="error-message" class="hidden">
+            <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-exclamation-circle text-red-400"></i>
+                    </div>
+                    <div class="ml-3">
+                        <h3 class="text-sm font-medium text-red-800">Error Generating AI Price</h3>
+                        <div class="mt-2 text-sm text-red-700" id="error-text"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Existing AI Price Prediction (if available) -->
+    {% if ml_prediction %}
+    <div class="bg-gradient-to-r from-green-50 to-emerald-50 border border-green-200 rounded-lg p-6">
+        <div class="flex items-center mb-4">
+            <div class="flex-shrink-0">
+                <i class="fas fa-chart-line text-green-600 text-2xl"></i>
+            </div>
+            <div class="ml-3">
+                <h3 class="text-lg font-medium text-green-900">Previous AI Prediction</h3>
+                <p class="text-sm text-green-700">Last generated on {{ ml_prediction.prediction_date.strftime('%B %d, %Y at %I:%M %p') }}</p>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="text-center">
+                <div class="text-3xl font-bold text-green-900">${{ "%.0f"|format(ml_prediction.predicted_price|float) }}</div>
+                <div class="text-sm text-green-700">Predicted Price</div>
+            </div>
+            <div class="text-center">
+                <div class="text-2xl font-bold text-green-600">{{ "%.0f"|format(ml_prediction.confidence_score|float * 100) }}%</div>
+                <div class="text-sm text-green-700">Confidence Score</div>
+            </div>
+            <div class="text-center">
+                <div class="text-lg font-medium text-green-900">{{ ml_prediction.model_version }}</div>
+                <div class="text-sm text-green-700">Model Version</div>
+            </div>
+        </div>
+        
+        <div class="mt-4 p-4 bg-white rounded-lg">
+            <h4 class="text-sm font-medium text-gray-900 mb-2">Price Range</h4>
+            <div class="flex items-center justify-between text-sm text-gray-600">
+                {% set price = ml_prediction.predicted_price|float %}
+                <span>Min: ${{ "%.0f"|format(price * 0.85) }}</span>
+                <span>Recommended: ${{ "%.0f"|format(price) }}</span>
+                <span>Max: ${{ "%.0f"|format(price * 1.15) }}</span>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Price Setting Form -->
+    <div class="bg-white shadow rounded-lg p-6">
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            <div class="space-y-6">
+                <div>
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Set Your Price</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            {{ form.amount.label(class="block text-sm font-medium text-gray-700 mb-2") }}
+                            {{ form.amount() }}
+                            {% if form.amount.errors %}
+                                <div class="mt-1 text-sm text-red-600">
+                                    {% for error in form.amount.errors %}
+                                        <p>{{ error }}</p>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        {% if ml_prediction %}
+                        <div class="flex items-end">
+                            <button type="button" onclick="useMLPrediction()" 
+                                    class="w-full bg-green-600 text-white py-3 px-4 rounded-lg hover:bg-green-700 transition duration-200 font-medium">
+                                <i class="fas fa-robot mr-2"></i>
+                                Use AI Prediction
+                            </button>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Pricing Tips -->
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-lightbulb text-yellow-400"></i>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="text-sm font-medium text-yellow-800">Pricing Tips</h3>
+                            <div class="mt-2 text-sm text-yellow-700">
+                                <ul class="list-disc list-inside space-y-1">
+                                    <li>Consider market conditions and seasonal trends</li>
+                                    <li>Compare with similar properties in your area</li>
+                                    <li>Factor in property condition and unique features</li>
+                                    <li>Leave room for negotiation (5-10% above target)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex justify-end">
+                    {{ form.submit() }}
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// AI Price Generation
+document.addEventListener('DOMContentLoaded', function() {
+    const generateBtn = document.getElementById('generate-ai-price-btn');
+    const processingAnimation = document.getElementById('processing-animation');
+    const aiResults = document.getElementById('ai-prediction-results');
+    const errorMessage = document.getElementById('error-message');
+    
+    generateBtn.addEventListener('click', function() {
+        // Show processing animation
+        showProcessingAnimation();
+        
+        // Make AJAX request to generate AI price
+        fetch(`{{ url_for('agent.generate_ai_price', property_id=property.id) }}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('input[name="csrf_token"]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideProcessingAnimation();
+            
+            if (data.success) {
+                showAIResults(data.prediction);
+                // Auto-fill the price form with AI prediction
+                document.querySelector('input[name="amount"]').value = data.prediction.predicted_price;
+            } else {
+                showError(data.error);
+            }
+        })
+        .catch(error => {
+            hideProcessingAnimation();
+            showError('Network error occurred while generating AI price.');
+            console.error('Error:', error);
+        });
+    });
+    
+    function showProcessingAnimation() {
+        generateBtn.disabled = true;
+        generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Processing...';
+        processingAnimation.classList.remove('hidden');
+        aiResults.classList.add('hidden');
+        errorMessage.classList.add('hidden');
+    }
+    
+    function hideProcessingAnimation() {
+        generateBtn.disabled = false;
+        generateBtn.innerHTML = '<i class="fas fa-brain mr-2"></i>Generate AI Price';
+        processingAnimation.classList.add('hidden');
+    }
+    
+    function showAIResults(prediction) {
+        // Update all the result elements
+        document.getElementById('predicted-price').textContent = '$' + prediction.predicted_price.toLocaleString();
+        document.getElementById('confidence-score').textContent = prediction.confidence_score + '%';
+        document.getElementById('price-per-sqm').textContent = '$' + prediction.market_context.price_per_sqm + '/sqm';
+        document.getElementById('model-version').textContent = prediction.model_version;
+        document.getElementById('min-price').textContent = prediction.price_range.min.toLocaleString();
+        document.getElementById('recommended-price').textContent = prediction.predicted_price.toLocaleString();
+        document.getElementById('max-price').textContent = prediction.price_range.max.toLocaleString();
+        
+        // Show the results
+        aiResults.classList.remove('hidden');
+        
+        // Scroll to results
+        aiResults.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+    
+    function showError(errorText) {
+        document.getElementById('error-text').textContent = errorText;
+        errorMessage.classList.remove('hidden');
+    }
+});
+
+// Existing function for using ML prediction
+function useMLPrediction() {
+    {% if ml_prediction %}
+    document.querySelector('input[name="amount"]').value = {{ ml_prediction.predicted_price|float }};
+    {% endif %}
+}
+</script>
+{% endblock %}

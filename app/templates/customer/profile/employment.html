@@ -1,0 +1,107 @@
+{% extends "customer/layout.html" %}
+
+{% block title %}Edit Employment Information{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">Employment Information</h1>
+            <p class="mt-2 text-gray-600">Update your employment details</p>
+        </div>
+        <a href="{{ url_for('customer.profile') }}" 
+           class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+            <i class="fas fa-arrow-left mr-2"></i>
+            Back to Profile
+        </a>
+    </div>
+
+    <!-- Form -->
+    <div class="bg-white shadow rounded-lg">
+        <div class="p-6">
+            <form method="POST" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Position -->
+                    <div>
+                        <label for="position" class="block text-sm font-medium text-gray-700 mb-2">Position/Job Title</label>
+                        <input type="text" name="position" id="position" 
+                               value="{{ customer_employment.position if customer_employment else '' }}"
+                               required
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+
+                    <!-- Company -->
+                    <div>
+                        <label for="company" class="block text-sm font-medium text-gray-700 mb-2">Company Name</label>
+                        <input type="text" name="company" id="company" 
+                               value="{{ customer_employment.company if customer_employment else '' }}"
+                               required
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+
+                    <!-- Income -->
+                    <div>
+                        <label for="income" class="block text-sm font-medium text-gray-700 mb-2">Monthly Income (USD)</label>
+                        <input type="number" name="income" id="income" 
+                               value="{{ customer_employment.income if customer_employment else '' }}"
+                               min="100" max="100000" step="0.01"
+                               required
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+
+                    <!-- Started On -->
+                    <div>
+                        <label for="started_on" class="block text-sm font-medium text-gray-700 mb-2">Employment Start Date</label>
+                        <input type="date" name="started_on" id="started_on" 
+                               value="{{ customer_employment.started_on.strftime('%Y-%m-%d') if customer_employment and customer_employment.started_on else '' }}"
+                               required
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                    </div>
+
+                    <!-- Ending On -->
+                    <div>
+                        <label for="ending_on" class="block text-sm font-medium text-gray-700 mb-2">Employment End Date (Optional)</label>
+                        <input type="date" name="ending_on" id="ending_on" 
+                               value="{{ customer_employment.ending_on.strftime('%Y-%m-%d') if customer_employment and customer_employment.ending_on else '' }}"
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        <p class="mt-1 text-sm text-gray-500">Leave blank if currently employed</p>
+                    </div>
+                </div>
+
+                <!-- Information Notice -->
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-info-circle text-blue-400"></i>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="text-sm font-medium text-blue-800">Important Information</h3>
+                            <div class="mt-2 text-sm text-blue-700">
+                                <ul class="list-disc list-inside space-y-1">
+                                    <li>Accurate employment information is required for mortgage applications</li>
+                                    <li>You may be asked to provide proof of income</li>
+                                    <li>Keep your employment information up to date</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <div class="flex justify-end space-x-4">
+                    <a href="{{ url_for('customer.profile') }}" 
+                       class="px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+                        Cancel
+                    </a>
+                    <button type="submit" 
+                            class="px-6 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
+                        <i class="fas fa-save mr-2"></i>
+                        Save Information
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

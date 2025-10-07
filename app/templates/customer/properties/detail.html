@@ -1,0 +1,227 @@
+{% extends "customer/layout.html" %}
+
+{% block title %}{{ property.title or property.name }} - Property Details{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="flex justify-between items-center">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900">{{ property.title or property.name }}</h1>
+            <p class="mt-2 text-gray-600">{{ property.location or property.address }}</p>
+        </div>
+        <a href="{{ url_for('customer.properties') }}" 
+           class="inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">
+            <i class="fas fa-arrow-left mr-2"></i>
+            Back to Properties
+        </a>
+    </div>
+
+    <!-- Property Images -->
+    <div class="bg-white shadow rounded-lg">
+        <div class="p-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Property Images</h3>
+            {% if property.images.count() > 0 %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {% for image in property.images %}
+                <div class="aspect-w-16 aspect-h-12">
+                    <img src="{{ url_for('static', filename='uploads/' + image.file_path) }}" 
+                         alt="{{ property.title or property.name }}" 
+                         class="w-full h-48 object-cover rounded-lg">
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-8">
+                <i class="fas fa-image text-4xl text-gray-400 mb-4"></i>
+                <p class="text-gray-500">No images available for this property</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Property Details -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Main Details -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Basic Information -->
+            <div class="bg-white shadow rounded-lg">
+                <div class="p-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Property Information</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <dl class="space-y-4">
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Category</dt>
+                                    <dd class="mt-1 text-sm text-gray-900">{{ property.category.name }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Type</dt>
+                                    <dd class="mt-1 text-sm text-gray-900">{{ property.type.name }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Area</dt>
+                                    <dd class="mt-1 text-sm text-gray-900">{{ property.area }} sqm</dd>
+                                </div>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Bedrooms</dt>
+                                    <dd class="mt-1 text-sm text-gray-900">{{ property.bedrooms or 'N/A' }}</dd>
+                                </div>
+                            </dl>
+                        </div>
+                        <div>
+                            <dl class="space-y-4">
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Bathrooms</dt>
+                                    <dd class="mt-1 text-sm text-gray-900">{{ property.bathrooms }}</dd>
+                                </div>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Status</dt>
+                                    <dd class="mt-1">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                            {{ property.status.title() }}
+                                        </span>
+                                    </dd>
+                                </div>
+                                <div>
+                                    <dt class="text-sm font-medium text-gray-500">Listed</dt>
+                                    <dd class="mt-1 text-sm text-gray-900">{{ property.created_at.strftime('%B %d, %Y') }}</dd>
+                                </div>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Description -->
+            {% if property.description %}
+            <div class="bg-white shadow rounded-lg">
+                <div class="p-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Description</h3>
+                    <p class="text-gray-700 leading-relaxed">{{ property.description }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Amenities -->
+            {% if amenities and amenities|length > 0 %}
+            <div class="bg-white shadow rounded-lg">
+                <div class="p-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Amenities</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {% for amenity in amenities %}
+                        <div class="flex items-center">
+                            <i class="fas fa-check-circle text-green-500 mr-3"></i>
+                            <span class="text-gray-700">{{ amenity.name }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="space-y-6">
+            <!-- Price Card -->
+            <div class="bg-white shadow rounded-lg">
+                <div class="p-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Price Information</h3>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-customer-green mb-2">${{ "{:,.0f}".format(property.get_current_price()) }}</div>
+                        <div class="text-sm text-gray-500 mb-4">Zimbabwe Market Price</div>
+                        
+                        {% if existing_transaction %}
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                <span class="text-sm text-green-700">You have already purchased this property</span>
+                            </div>
+                        </div>
+                        <a href="{{ url_for('customer.transaction_detail', transaction_id=existing_transaction.id) }}" 
+                           class="w-full bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition duration-200 font-medium inline-block text-center">
+                            <i class="fas fa-eye mr-2"></i>
+                            View Purchase
+                        </a>
+                        {% elif existing_mortgage %}
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+                            <div class="flex items-center">
+                                <i class="fas fa-info-circle text-blue-500 mr-2"></i>
+                                <span class="text-sm text-blue-700">You have already applied for a mortgage on this property</span>
+                            </div>
+                        </div>
+                        <a href="{{ url_for('customer.mortgage_detail', mortgage_id=existing_mortgage.id) }}" 
+                           class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition duration-200 font-medium inline-block text-center">
+                            <i class="fas fa-eye mr-2"></i>
+                            View Application
+                        </a>
+                        {% else %}
+                        <div class="space-y-3">
+                            <a href="{{ url_for('customer.purchase_property', property_id=property.id) }}" 
+                               class="w-full bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition duration-200 font-medium inline-block text-center">
+                                <i class="fas fa-shopping-cart mr-2"></i>
+                                Buy Now
+                            </a>
+                            <a href="{{ url_for('customer.apply_mortgage', property_id=property.id) }}" 
+                               class="w-full bg-blue-600 text-white py-2 px-4 rounded-lg hover:bg-blue-700 transition duration-200 font-medium inline-block text-center">
+                                <i class="fas fa-file-contract mr-2"></i>
+                                Apply for Mortgage
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Agent Information -->
+            <div class="bg-white shadow rounded-lg">
+                <div class="p-6">
+                    <h3 class="text-lg font-medium text-gray-900 mb-4">Agent Information</h3>
+                    <div class="text-center">
+                        <div class="text-sm text-gray-500">Listed by</div>
+                        <div class="text-lg font-medium text-gray-900">{{ property.agent.user.name }}</div>
+                        <div class="text-sm text-gray-500">{{ property.agent.user.email }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Related Properties -->
+    {% if related_properties and related_properties|length > 0 %}
+    <div class="bg-white shadow rounded-lg">
+        <div class="p-6">
+            <h3 class="text-lg font-medium text-gray-900 mb-4">Similar Properties</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                {% for related_property in related_properties %}
+                <div class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition duration-200">
+                    <div class="h-32 bg-gradient-to-br from-blue-100 to-indigo-100">
+                        {% if related_property.images.first() %}
+                            <img src="{{ url_for('static', filename='uploads/' + related_property.images.first().file_path) }}" 
+                                 alt="{{ related_property.title or related_property.name }}" 
+                                 class="w-full h-full object-cover">
+                        {% else %}
+                            <div class="w-full h-full flex items-center justify-center">
+                                <i class="fas fa-home text-3xl text-blue-300"></i>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="p-3">
+                        <h4 class="font-semibold text-gray-900 text-sm mb-1">{{ related_property.title or related_property.name }}</h4>
+                        <p class="text-xs text-gray-600 mb-2">{{ related_property.location or related_property.address }}</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-bold text-customer-green">${{ "{:,.0f}".format(related_property.get_current_price()) }}</span>
+                            <a href="{{ url_for('customer.property_detail', property_id=related_property.id) }}" 
+                               class="text-customer-blue hover:text-blue-700 text-xs font-medium">
+                                View
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
