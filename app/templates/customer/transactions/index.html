@@ -59,7 +59,7 @@
                                     {% if transaction.property.images and transaction.property.images.count() > 0 %}
                                     <div class="flex-shrink-0 h-12 w-12">
                                         <img class="h-12 w-12 rounded-lg object-cover" 
-                                             src="{{ url_for('static', filename='uploads/' + transaction.property.images[0].filename) }}" 
+                                             src="{{ url_for('static', filename='uploads/' + transaction.property.images[0].file_path) }}" 
                                              alt="{{ transaction.property.title }}">
                                     </div>
                                     {% else %}

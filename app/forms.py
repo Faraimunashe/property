@@ -206,13 +206,13 @@ class PropertyFeaturesForm(FlaskForm):
     renovation_year = IntegerField('Last Renovation Year', validators=[NumberRange(min=1900, max=2024)], 
                                   render_kw={"placeholder": "Enter year of last renovation",
                                             "class": "w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"})
-    proximity_schools = DecimalField('Distance to Schools (km)', validators=[NumberRange(min=0, max=50)], 
+    proximity_schools = DecimalField('Distance to Schools (km)', validators=[NumberRange(min=0, max=100)], 
                                     render_kw={"placeholder": "Distance to nearest schools",
                                               "class": "w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"})
-    proximity_hospitals = DecimalField('Distance to Hospitals (km)', validators=[NumberRange(min=0, max=50)], 
+    proximity_hospitals = DecimalField('Distance to Hospitals (km)', validators=[NumberRange(min=0, max=100)], 
                                       render_kw={"placeholder": "Distance to nearest hospitals",
                                                 "class": "w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"})
-    proximity_transport = DecimalField('Distance to Transport (km)', validators=[NumberRange(min=0, max=50)], 
+    proximity_transport = DecimalField('Distance to Transport (km)', validators=[NumberRange(min=0, max=100)], 
                                       render_kw={"placeholder": "Distance to nearest transport",
                                                 "class": "w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"})
     neighborhood_rating = SelectField('Neighborhood Rating', choices=[(i, f'{i}/10') for i in range(1, 11)], 
@@ -320,13 +320,13 @@ class PropertyStep2Form(FlaskForm):
     renovation_year = IntegerField('Last Renovation Year', validators=[Optional(), NumberRange(min=1900, max=2024)], 
                                   render_kw={"placeholder": "Year of last major renovation",
                                             "class": "w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"})
-    proximity_schools = DecimalField('Distance to Schools (km)', validators=[Optional(), NumberRange(min=0, max=50)], 
+    proximity_schools = DecimalField('Distance to Schools (km)', validators=[Optional(), NumberRange(min=0, max=100)], 
                                     render_kw={"placeholder": "Distance to nearest schools",
                                               "class": "w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"})
-    proximity_hospitals = DecimalField('Distance to Hospitals (km)', validators=[Optional(), NumberRange(min=0, max=50)], 
+    proximity_hospitals = DecimalField('Distance to Hospitals (km)', validators=[Optional(), NumberRange(min=0, max=100)], 
                                       render_kw={"placeholder": "Distance to nearest hospitals",
                                                 "class": "w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"})
-    proximity_transport = DecimalField('Distance to Transport (km)', validators=[Optional(), NumberRange(min=0, max=50)], 
+    proximity_transport = DecimalField('Distance to Transport (km)', validators=[Optional(), NumberRange(min=0, max=100)], 
                                       render_kw={"placeholder": "Distance to nearest transport",
                                                 "class": "w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"})
     neighborhood_rating = SelectField('Neighborhood Rating', choices=[(i, f'{i}/10 - {"Excellent" if i >= 9 else "Very Good" if i >= 7 else "Good" if i >= 5 else "Fair" if i >= 3 else "Poor"}') for i in range(1, 11)], 

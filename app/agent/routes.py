@@ -578,13 +578,16 @@ def balance():
 def request_withdrawal():
     """Request balance withdrawal"""
     agent = current_user.agent
-    balance = agent.balance
+    balance = db.session.query(func.sum(Transaction.amount)).join(Property, Transaction.property_id == Property.id).filter(
+                    Property.agent_id == agent.id,
+                    Transaction.status == 'completed'
+                ).scalar() or 0
     
     form = WithdrawalRequestForm()
     
     if form.validate_on_submit():
         try:
-            if form.amount.data > balance.balance:
+            if form.amount.data > balance:
                 flash('Insufficient balance for this withdrawal.', 'error')
                 return render_template('agent/balance/withdraw.html', form=form, balance=balance)
             
@@ -601,6 +604,7 @@ def request_withdrawal():
             
         except Exception as e:
             db.session.rollback()
+            print(e)
             flash('An error occurred while submitting the withdrawal request.', 'error')
     
     return render_template('agent/balance/withdraw.html', form=form, balance=balance)

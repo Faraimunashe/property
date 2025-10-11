@@ -106,7 +106,7 @@
                 <!-- Property Image -->
                 {% if property.images and property.images.count() > 0 %}
                 <div class="mb-4">
-                    <img src="{{ url_for('static', filename='uploads/' + property.images[0].filename) }}" 
+                    <img src="{{ url_for('static', filename='uploads/' + property.images[0].file_path) }}" 
                          alt="{{ property.title }}" 
                          class="w-full h-48 object-cover rounded-lg">
                 </div>
